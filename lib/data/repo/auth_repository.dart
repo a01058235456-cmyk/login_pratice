@@ -58,7 +58,6 @@ class AuthRepository {
     return res.user!;
   }
 
-
   Future<void> logout() async {
     await tokenStore.clear();
     await userStore.clear();
@@ -67,6 +66,22 @@ class AuthRepository {
   Future<void> deleteAccount() async {
     await api.deleteMe();
     await logout();
+  }
+
+  /// ✅ 비밀번호 변경
+  /// - 성공/실패는 api가 내려주는 success로 판단
+  /// - 실패 시 Exception 던져서 Controller에서 AuthError로 처리되게 함
+  Future<void> changePassword({
+    required String currentPw,
+    required String newPw,
+  }) async {
+    final res = await api.changePassword(
+      ChangePasswordReq(currentPw: currentPw, newPw: newPw),
+    );
+
+    if (!res.success) {
+      throw Exception(res.message ?? "비밀번호 변경 실패");
+    }
   }
 
   Future<Map<String, dynamic>?> readCachedUser() => userStore.readUser();

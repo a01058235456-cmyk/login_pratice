@@ -94,4 +94,11 @@ class MockAuthApi implements AuthApi {
     _usersByEmail.remove(_currentEmail!);
     _currentEmail = null;
   }
+  @override
+  Future<BaseRes> changePassword(ChangePasswordReq req) async {
+    // mock: 현재 비번 검증 후 저장된 비번 변경
+    // dio: /api/auth/change-password 같은 엔드포인트 호출
+    return BaseRes(success: true, message: 'OK');
+  }
+
 }

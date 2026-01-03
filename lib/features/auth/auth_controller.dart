@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:dio/dio.dart';
+import 'package:state_notifier/state_notifier.dart';
+
 import '../../app/config.dart';
 import '../../data/api/auth_api.dart';
 import '../../data/api/auth_api_dio.dart';
@@ -6,9 +10,6 @@ import '../../data/api/auth_api_mock.dart';
 import '../../data/local/token_store.dart';
 import '../../data/local/user_store.dart';
 import '../../data/repo/auth_repository.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:dio/dio.dart';
-import 'package:state_notifier/state_notifier.dart';
 
 final secureStorageProvider = Provider((ref) => const FlutterSecureStorage());
 final tokenStoreProvider = Provider((ref) => TokenStore(ref.watch(secureStorageProvider)));
@@ -43,12 +44,20 @@ final authRepoProvider = Provider((ref) => AuthRepository(
 sealed class AuthState {
   const AuthState();
 }
-class AuthLoading extends AuthState { const AuthLoading(); }
+
+class AuthLoading extends AuthState {
+  const AuthLoading();
+}
+
 class Authed extends AuthState {
   final Map<String, dynamic> user;
   const Authed(this.user);
 }
-class Unauthed extends AuthState { const Unauthed(); }
+
+class Unauthed extends AuthState {
+  const Unauthed();
+}
+
 class AuthError extends AuthState {
   final String message;
   const AuthError(this.message);
@@ -76,7 +85,6 @@ class AuthController extends StateNotifier<AuthState> {
     state = const AuthLoading();
     final has = await repo.hasSession();
     if (!has) {
-      // 토큰 없음 → 혹시 캐시만 있나 확인할 필요는 없지만, 보통은 비로그인 처리
       state = const Unauthed();
       return;
     }
@@ -121,6 +129,34 @@ class AuthController extends StateNotifier<AuthState> {
       state = const Unauthed();
     } catch (e) {
       state = AuthError(e.toString());
+    }
+  }
+
+  /// ✅ 추가: 비밀번호 변경 (설정 화면에서 호출)
+  /// - 성공하면 true
+  /// - 실패하면 state가 AuthError가 되며 false 반환
+  Future<bool> changePassword({
+    required String currentPw,
+    required String newPw,
+  }) async {
+    // 로그인 상태가 아니면 변경 불가
+    final s = state;
+    if (s is! Authed) {
+      state = const AuthError('로그인 후 이용할 수 있습니다.');
+      return false;
+    }
+
+    state = const AuthLoading();
+    try {
+      await repo.changePassword(currentPw: currentPw, newPw: newPw);
+
+      // 변경 후 사용자 정보 재조회(원하시면 생략 가능)
+      final user = await repo.me();
+      state = Authed(user);
+      return true;
+    } catch (e) {
+      state = AuthError(e.toString());
+      return false;
     }
   }
 }

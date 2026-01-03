@@ -9,6 +9,7 @@ import '../features/profile/edit_profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/auth/register_screen.dart';
 
+
 class RouterNotifier extends ChangeNotifier {
   RouterNotifier(this.ref) {
     // auth state가 바뀔 때마다 go_router에게 "리프레시" 신호
@@ -72,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
       ),
     ],
   );
