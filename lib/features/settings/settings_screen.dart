@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_controller.dart';
+import '../../app/theme/theme_mode_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -10,8 +11,10 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final cs = Theme.of(context).colorScheme;
-
     final isAuthed = auth is Authed;
+
+    final mode = ref.watch(themeModeProvider);
+    final themeCtrl = ref.read(themeModeProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text('설정')),
@@ -21,6 +24,45 @@ class SettingsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              // ✅ 테마(다크모드) 카드
+              Card(
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: cs.outlineVariant.withOpacity(0.9)),
+                ),
+                child: Column(
+                  children: [
+                    const ListTile(
+                      leading: Icon(Icons.dark_mode_outlined),
+                      title: Text('테마'),
+                      subtitle: Text('시스템/라이트/다크 모드'),
+                    ),
+                    RadioListTile<ThemeMode>(
+                      value: ThemeMode.system,
+                      groupValue: mode,
+                      onChanged: (v) => themeCtrl.setMode(v!),
+                      title: const Text('시스템 설정 따르기'),
+                    ),
+                    RadioListTile<ThemeMode>(
+                      value: ThemeMode.light,
+                      groupValue: mode,
+                      onChanged: (v) => themeCtrl.setMode(v!),
+                      title: const Text('라이트 모드'),
+                    ),
+                    RadioListTile<ThemeMode>(
+                      value: ThemeMode.dark,
+                      groupValue: mode,
+                      onChanged: (v) => themeCtrl.setMode(v!),
+                      title: const Text('다크 모드'),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // ✅ 계정 카드
               Card(
                 elevation: 0,
                 shape: RoundedRectangleBorder(
