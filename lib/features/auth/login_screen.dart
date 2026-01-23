@@ -33,7 +33,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             content: Text(next.message),
             behavior: SnackBarBehavior.floating,
             margin: const EdgeInsets.all(12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
         );
       }
@@ -42,8 +42,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final loading = auth is AuthLoading;
     final cs = Theme.of(context).colorScheme;
 
-    final baseBg = const Color(0xFFF6F7FB);
-    final cardBorder = cs.outlineVariant.withOpacity(0.75);
+    // 베이스 톤(화이트/그린 포인트)
+    const baseBg = Color(0xFFF5F7FB);
+    const textMain = Color(0xFF0F172A); // slate-900
+    const textSub = Color(0xFF64748B); // slate-500
+    const fieldBg = Color(0xFFF8FAFC); // slate-50
+
+    final cardBorder = cs.outlineVariant.withOpacity(0.65);
 
     return Scaffold(
       body: DecoratedBox(
@@ -57,278 +62,360 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               baseBg,
               cs.primary.withOpacity(0.06),
             ],
+            stops: const [0.0, 0.55, 1.0],
           ),
         ),
         child: Stack(
           children: [
-            // ✅ 은은한 라디얼 하이라이트(배경이 훨씬 고급져 보임)
+            // ===== 배경(고급스러운 블러 느낌 레이어) =====
             Positioned(
-              top: -120,
-              left: -120,
-              child: Container(
-                width: 320,
-                height: 320,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      cs.primary.withOpacity(0.18),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
+              top: -160,
+              left: -140,
+              child: _GlowBlob(
+                size: 420,
+                colors: [
+                  cs.primary.withOpacity(0.22),
+                  cs.primary.withOpacity(0.10),
+                  Colors.transparent,
+                ],
               ),
             ),
             Positioned(
-              bottom: -160,
-              right: -160,
-              child: Container(
-                width: 380,
-                height: 380,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      cs.primary.withOpacity(0.10),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
+              bottom: -210,
+              right: -210,
+              child: _GlowBlob(
+                size: 520,
+                colors: [
+                  cs.primary.withOpacity(0.16),
+                  cs.primary.withOpacity(0.06),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+            Positioned(
+              top: 110,
+              right: -120,
+              child: _GlowBlob(
+                size: 320,
+                colors: [
+                  Colors.white.withOpacity(0.40),
+                  Colors.white.withOpacity(0.10),
+                  Colors.transparent,
+                ],
               ),
             ),
 
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x12000000),
-                          blurRadius: 22,
-                          offset: Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: Card(
-                      elevation: 0,
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        side: BorderSide(color: cardBorder),
+            SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x1F0B1220),
+                            blurRadius: 36,
+                            offset: Offset(0, 18),
+                          ),
+                          BoxShadow(
+                            color: Color(0x0F0B1220),
+                            blurRadius: 10,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // ✅ 상단 헤더
-                            Row(
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
+                      child: Card(
+                        elevation: 0,
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                          side: BorderSide(color: cardBorder),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // ===== 상단 헤더 =====
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 54,
+                                    height: 54,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          cs.primary.withOpacity(0.22),
+                                          cs.primary.withOpacity(0.10),
+                                          Colors.white.withOpacity(0.35),
+                                        ],
+                                      ),
+                                      border: Border.all(color: cardBorder),
+                                    ),
+                                    child: Stack(
+                                      children: [
+                                        Positioned(
+                                          right: -10,
+                                          top: -10,
+                                          child: Container(
+                                            width: 34,
+                                            height: 34,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: cs.primary.withOpacity(0.12),
+                                            ),
+                                          ),
+                                        ),
+                                        Center(
+                                          child: Icon(Icons.lock_rounded, color: cs.primary, size: 24),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: const [
+                                        Text(
+                                          '로그인',
+                                          style: TextStyle(
+                                            fontSize: 24,
+                                            height: 1.1,
+                                            fontWeight: FontWeight.w900,
+                                            color: textMain,
+                                            letterSpacing: -0.2,
+                                          ),
+                                        ),
+                                        SizedBox(height: 6),
+                                        Text(
+                                          '계정으로 접속해 주세요.',
+                                          style: TextStyle(
+                                            color: textSub,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 14),
+
+                              // ===== 더미 계정 안내 배지 =====
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                                decoration: BoxDecoration(
+                                  color: fieldBg,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: cardBorder),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 28,
+                                      height: 28,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: cs.primary.withOpacity(0.10),
+                                        border: Border.all(color: cs.primary.withOpacity(0.22)),
+                                      ),
+                                      child: Icon(Icons.info_outline_rounded, size: 16, color: cs.primary),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    const Expanded(
+                                      child: Text(
+                                        '더미 계정: test@demo.com / 1234',
+                                        style: TextStyle(
+                                          color: textSub,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.1,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(Icons.copy_rounded, size: 18, color: cs.primary.withOpacity(0.65)),
+                                  ],
+                                ),
+                              ),
+
+                              const SizedBox(height: 16),
+
+                              _NiceField(
+                                label: '이메일(ID)',
+                                hint: 'example@domain.com',
+                                controller: idCtrl,
+                                icon: Icons.alternate_email_rounded,
+                                textInputAction: TextInputAction.next,
+                                enabled: !loading,
+                              ),
+                              const SizedBox(height: 12),
+                              _NiceField(
+                                label: '비밀번호',
+                                hint: '비밀번호를 입력해 주세요',
+                                controller: pwCtrl,
+                                icon: Icons.lock_rounded,
+                                obscureText: true,
+                                enabled: !loading,
+                                onSubmitted: (_) {
+                                  if (loading) return;
+                                  final id = idCtrl.text.trim();
+                                  final pw = pwCtrl.text.trim();
+                                  ref.read(authControllerProvider.notifier).login(id, pw);
+                                },
+                              ),
+
+                              const SizedBox(height: 18),
+
+                              // ===== CTA 버튼(더 고급스럽게) =====
+                              SizedBox(
+                                height: 52,
+                                child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(18),
                                     gradient: LinearGradient(
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
-                                      colors: [
-                                        cs.primary.withOpacity(0.18),
-                                        cs.primary.withOpacity(0.10),
+                                      colors: loading
+                                          ? [
+                                        cs.primary.withOpacity(0.30),
+                                        cs.primary.withOpacity(0.22),
+                                      ]
+                                          : [
+                                        cs.primary,
+                                        cs.primary.withOpacity(0.86),
                                       ],
                                     ),
-                                    border: Border.all(color: cardBorder),
-                                  ),
-                                  child: Icon(Icons.lock_outline, color: cs.primary),
-                                ),
-                                const SizedBox(width: 12),
-                                const Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '로그인',
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.w900,
-                                          color: Color(0xFF111827),
-                                        ),
+                                    boxShadow: loading
+                                        ? const []
+                                        : [
+                                      BoxShadow(
+                                        color: cs.primary.withOpacity(0.22),
+                                        blurRadius: 22,
+                                        offset: const Offset(0, 14),
                                       ),
-                                      SizedBox(height: 4),
-                                      Text(
-                                        '계정으로 접속해 주세요.',
-                                        style: TextStyle(
-                                          color: Color(0xFF6B7280),
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                      const BoxShadow(
+                                        color: Color(0x14000000),
+                                        blurRadius: 14,
+                                        offset: Offset(0, 10),
                                       ),
                                     ],
                                   ),
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 14),
-
-                            // ✅ 더미 계정 안내(정보 배지)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF9FAFB),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: cardBorder),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.info_outline, size: 18, color: Color(0xFF6B7280)),
-                                  const SizedBox(width: 8),
-                                  const Expanded(
-                                    child: Text(
-                                      '더미 계정: test@demo.com / 1234',
-                                      style: TextStyle(
-                                        color: Color(0xFF6B7280),
-                                        fontWeight: FontWeight.w700,
+                                  child: FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: Colors.transparent,
+                                      shadowColor: Colors.transparent,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                                      padding: const EdgeInsets.symmetric(vertical: 14),
+                                      textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+                                    ),
+                                    onPressed: loading
+                                        ? null
+                                        : () {
+                                      final id = idCtrl.text.trim();
+                                      final pw = pwCtrl.text.trim();
+                                      ref.read(authControllerProvider.notifier).login(id, pw);
+                                    },
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(milliseconds: 180),
+                                      switchInCurve: Curves.easeOut,
+                                      switchOutCurve: Curves.easeIn,
+                                      child: loading
+                                          ? Row(
+                                        key: const ValueKey('loading'),
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: const [
+                                          SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                            ),
+                                          ),
+                                          SizedBox(width: 10),
+                                          Text('로그인 중...', style: TextStyle(color: Colors.white)),
+                                        ],
+                                      )
+                                          : Row(
+                                        key: const ValueKey('idle'),
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: const [
+                                          Icon(Icons.login_rounded, size: 18, color: Colors.white),
+                                          SizedBox(width: 8),
+                                          Text('로그인', style: TextStyle(color: Colors.white)),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                  // 복사 느낌(기능 추가 원치 않으면 아이콘만)
-                                  Icon(Icons.copy_rounded, size: 18, color: cs.primary.withOpacity(0.65)),
-                                ],
+                                ),
                               ),
-                            ),
 
-                            const SizedBox(height: 16),
+                              const SizedBox(height: 14),
 
-                            _NiceField(
-                              label: '이메일(ID)',
-                              hint: 'example@domain.com',
-                              controller: idCtrl,
-                              icon: Icons.mail_outline,
-                              textInputAction: TextInputAction.next,
-                              enabled: !loading,
-                            ),
-                            const SizedBox(height: 10),
-                            _NiceField(
-                              label: '비밀번호',
-                              hint: '비밀번호를 입력해 주세요',
-                              controller: pwCtrl,
-                              icon: Icons.lock_outline,
-                              obscureText: true,
-                              onSubmitted: (_) {
-                                if (loading) return;
-                                final id = idCtrl.text.trim();
-                                final pw = pwCtrl.text.trim();
-                                ref.read(authControllerProvider.notifier).login(id, pw);
-                              },
-                              enabled: !loading,
-                            ),
-
-                            const SizedBox(height: 16),
-
-                            // ✅ 그라데이션 CTA 버튼(겉모습만 변경)
-                            SizedBox(
-                              height: 50,
-                              child: DecoratedBox(
+                              // ===== 아래 링크 =====
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  gradient: loading
-                                      ? LinearGradient(
-                                    colors: [
-                                      cs.primary.withOpacity(0.30),
-                                      cs.primary.withOpacity(0.22),
-                                    ],
-                                  )
-                                      : LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      cs.primary,
-                                      cs.primary.withOpacity(0.88),
-                                    ],
-                                  ),
-                                  boxShadow: loading
-                                      ? const []
-                                      : const [
-                                    BoxShadow(
-                                      color: Color(0x1A000000),
-                                      blurRadius: 16,
-                                      offset: Offset(0, 10),
+                                  color: const Color(0xFFFFFFFF),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: cardBorder),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Text(
+                                      '계정이 없으신가요? ',
+                                      style: TextStyle(
+                                        color: textSub,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                        textStyle: const TextStyle(fontWeight: FontWeight.w900),
+                                        foregroundColor: cs.primary,
+                                      ),
+                                      onPressed: () => context.go('/register'),
+                                      child: Row(
+                                        children: const [
+                                          Text('회원가입'),
+                                          SizedBox(width: 6),
+                                          Icon(Icons.arrow_forward_rounded, size: 16),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
-                                child: FilledButton(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-                                  ),
-                                  onPressed: loading
-                                      ? null
-                                      : () {
-                                    final id = idCtrl.text.trim();
-                                    final pw = pwCtrl.text.trim();
-                                    ref.read(authControllerProvider.notifier).login(id, pw);
-                                  },
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (loading) ...[
-                                        const SizedBox(
-                                          height: 18,
-                                          width: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        const Text('로그인 중...', style: TextStyle(color: Colors.white)),
-                                      ] else ...[
-                                        const Icon(Icons.login_rounded, size: 18, color: Colors.white),
-                                        const SizedBox(width: 8),
-                                        const Text('로그인', style: TextStyle(color: Colors.white)),
-                                      ],
-                                    ],
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              // 아주 얇은 푸터 느낌(과하지 않게)
+                              const Center(
+                                child: Text(
+                                  'Secure Access',
+                                  style: TextStyle(
+                                    color: Color(0xFF94A3B8),
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.6,
                                   ),
                                 ),
                               ),
-                            ),
-
-                            const SizedBox(height: 12),
-
-                            // ✅ 하단 링크 영역
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text(
-                                  '계정이 없으신가요? ',
-                                  style: TextStyle(
-                                    color: Color(0xFF6B7280),
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    textStyle: const TextStyle(fontWeight: FontWeight.w900),
-                                  ),
-                                  onPressed: () => context.go('/register'),
-                                  child: Text(
-                                    '회원가입',
-                                    style: TextStyle(color: cs.primary, fontWeight: FontWeight.w900),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -337,6 +424,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 배경용 글로우 블랍
+class _GlowBlob extends StatelessWidget {
+  final double size;
+  final List<Color> colors;
+
+  const _GlowBlob({
+    required this.size,
+    required this.colors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: colors,
+          stops: const [0.0, 0.45, 1.0],
         ),
       ),
     );
@@ -368,55 +481,77 @@ class _NiceField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final border = cs.outlineVariant.withOpacity(0.85);
+    final border = cs.outlineVariant.withOpacity(0.70);
 
-    return TextField(
-      controller: controller,
-      enabled: enabled,
-      obscureText: obscureText,
-      textInputAction: textInputAction,
-      onSubmitted: onSubmitted,
-      style: const TextStyle(
-        color: Color(0xFF111827),
-        fontWeight: FontWeight.w700,
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A0B1220),
+            blurRadius: 14,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        prefixIcon: Icon(icon),
-        filled: true,
-        fillColor: const Color(0xFFF9FAFB),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-
-        // ✅ 라벨/힌트 톤
-        labelStyle: const TextStyle(
-          color: Color(0xFF6B7280),
+      child: TextField(
+        controller: controller,
+        enabled: enabled,
+        obscureText: obscureText,
+        textInputAction: textInputAction,
+        onSubmitted: onSubmitted,
+        style: const TextStyle(
+          color: Color(0xFF0F172A),
           fontWeight: FontWeight.w800,
+          letterSpacing: -0.1,
         ),
-        hintStyle: const TextStyle(
-          color: Color(0xFF9CA3AF),
-          fontWeight: FontWeight.w700,
-        ),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 4, right: 4),
+            child: Icon(icon),
+          ),
+          prefixIconConstraints: const BoxConstraints(minWidth: 46),
 
-        // ✅ 라운드/보더 통일
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: cs.primary, width: 1.8),
-        ),
+          filled: true,
+          fillColor: const Color(0xFFF8FAFC),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
 
-        // ✅ 아이콘 컬러
-        prefixIconColor: const Color(0xFF6B7280),
-        floatingLabelStyle: TextStyle(
-          color: cs.primary,
-          fontWeight: FontWeight.w900,
+          // 라벨/힌트 톤
+          labelStyle: const TextStyle(
+            color: Color(0xFF64748B),
+            fontWeight: FontWeight.w900,
+          ),
+          hintStyle: const TextStyle(
+            color: Color(0xFF94A3B8),
+            fontWeight: FontWeight.w700,
+          ),
+
+          // 라운드/보더 통일
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: cs.primary, width: 2.0),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: border.withOpacity(0.45)),
+          ),
+
+          // 아이콘 컬러
+          prefixIconColor: const Color(0xFF64748B),
+          floatingLabelStyle: TextStyle(
+            color: cs.primary,
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ),
     );
